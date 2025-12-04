@@ -1,0 +1,244 @@
+\documentclass[10pt, landscape]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{multicol}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{xcolor}
+
+% Page Layout
+\geometry{top=1cm, bottom=1cm, left=1cm, right=1cm}
+\setlength{\columnsep}{1cm}
+\setlength{\parindent}{0pt}
+
+% Custom Styling
+\titleformat{\section}{\large\bfseries\color{blue}}{}{0em}{}[\titlerule]
+\titleformat{\subsection}{\bfseries\color{black}}{}{0em}{}
+
+\begin{document}
+\pagestyle{empty}
+
+\begin{center}
+    {\Huge \textbf{Convex Optimization Cheatsheet}}\\
+    \vspace{0.2cm}
+    {\large From Basics to Unconstrained Minimization (Boyd \& Vandenberghe)}
+\end{center}
+
+\begin{multicols*}{3}
+
+% --- SECTION 1: BASICS ---
+\section{1. Fundamentals \& Calculus}
+
+\subsection{Matrix Calculus Identities (Handwritten Notes)}
+\begin{itemize}[leftmargin=*]
+    \item $\nabla_x (a^T x) = a$
+    \item $\nabla_x (x^T a) = a$
+    \item $\nabla_x (x^T A x) = (A + A^T)x$
+    \item $\nabla_A \text{tr}(A^T X) = X$ 
+    \item $\nabla_X \text{tr}(X^T A X) = (A + A^T)X$
+    \item $\nabla_x ||x||_2 = \frac{x}{||x||_2}$
+    \item $\nabla_x ||Ax - b||_2^2 = 2A^T(Ax - b)$
+    \item $\nabla^2 f(x)$: Hessian matrix.
+\end{itemize}
+
+\subsection{Sets \& Geometry}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Ball:} $\{x \mid ||x - c|| < r\}$
+    \item \textbf{Norm Cone:} $\{(x,t) \mid ||x|| \le t\}$
+    \item \textbf{Symmetric Matrices:} $\mathbb{S}^n$
+    \item \textbf{PSD Matrices:} $\mathbb{S}^n_+ \succeq 0$ (Positive Semidefinite)
+    \item \textbf{PD Matrices:} $\mathbb{S}^n_{++} \succ 0$ (Positive Definite)
+\end{itemize}
+
+\subsection{Convexity Preserving Operations}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Pointwise Max:} $f(x) = \max\{f_1(x), \dots, f_k(x)\}$ is convex.
+    \item \textbf{Supremum:} $g(x) = \sup_{y \in C} f(x,y)$ is convex if $f$ is convex in $x$.
+    \item \textbf{Infimum:} $g(x) = \inf_{y \in C} f(x,y)$ is convex if $f(x,y)$ is convex in $(x,y)$.
+    \item \textbf{Perspective Function:} $P(x,t) = x/t$ (for $t>0$) preserves convexity of a set.
+    \item \textbf{Composition:} $f(g(x))$ convex if $f$ convex non-decreasing, $g$ convex.
+\end{itemize}
+
+\subsection{Important Functions}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Geometric Mean:} $(\prod x_i)^{1/n}$ is \textbf{concave} on $\mathbb{R}^n_{++}$.
+    \item \textbf{Arithmetic-Geometric:} $\sqrt{ab} \le \frac{a+b}{2}$.
+    \item \textbf{Conjugate Function:} $f^*(y) = \sup_x (y^T x - f(x))$.
+    \item $f^*$ is \textbf{always convex}, regardless of $f$.
+    \item \textbf{Log-Concavity:} $f$ is log-concave if $\log f$ is concave.
+    \item If $f$ is concave $\implies \log f$ is concave (usually).
+    \item If $f$ is log-convex $\implies f$ is convex.
+    \item $p$-norm: $||x||_p = (|x_1|^p + \dots + |x_n|^p)^{1/p}$ ($p \ge 1$).
+\end{itemize}
+
+\subsection{Sum of $r$ Largest Elements (LP Form)}
+To minimize sum of $r$ largest elements of vector $x$:
+\[ \sum_{i=1}^r x_{[i]} = \min_{t, u} \left( rt + \mathbf{1}^T u \right) \]
+Subject to: $u_i \ge x_i - t, \quad u_i \ge 0$.
+
+% --- SECTION 2: DUALITY ---
+\section{2. Duality (Chapter 5)}
+
+\subsection{The Lagrangian}
+Primal: $\min f_0(x)$ s.t. $f_i(x) \le 0, h_i(x) = 0$.
+\[ L(x, \lambda, \nu) = f_0(x) + \sum \lambda_i f_i(x) + \sum \nu_i h_i(x) \]
+
+\subsection{The Dual Function}
+\[ g(\lambda, \nu) = \inf_{x} L(x, \lambda, \nu) \]
+\begin{itemize}[leftmargin=*]
+    \item $g(\lambda, \nu)$ is always \textbf{concave}.
+    \item \textbf{Weak Duality:} $d^* \le p^*$ (Always holds).
+    \item \textbf{Strong Duality:} $d^* = p^*$ (Usually holds for convex).
+\end{itemize}
+
+\subsection{Slater's Condition}
+Strong duality holds if problem is convex and $\exists x$ strictly feasible ($f_i(x) < 0$).
+
+\subsection{KKT Conditions}
+Necessary for optimality (Sufficient if convex).
+\begin{enumerate}
+    \item \textbf{Primal Feasibility:} $f_i(x) \le 0, h_i(x) = 0$.
+    \item \textbf{Dual Feasibility:} $\lambda_i \ge 0$.
+    \item \textbf{Stationarity:} $\nabla_x L(x, \lambda, \nu) = 0$.
+    \item \textbf{Complementary Slackness:} $\lambda_i f_i(x) = 0$.
+\end{enumerate}
+
+\subsection{Perturbation \& Sensitivity (Handwritten)}
+Perturbed problem constraints: $f_i(x) \le u_i, h_i(x) = v_i$.
+\[ \frac{\partial p^*(0, 0)}{\partial u_i} = -\lambda_i^*, \quad \frac{\partial p^*(0, 0)}{\partial v_i} = -\nu_i^* \]
+\begin{itemize}[leftmargin=*]
+    \item If $\lambda_i^*$ is large $\implies p^*$ is sensitive to tightening constraint $i$.
+    \item If $\lambda_i^*$ is small $\implies$ constraint $i$ is not critical.
+\end{itemize}
+
+% --- SECTION 3: APPROXIMATION ---
+\section{3. Approximation (Chapter 6)}
+
+\subsection{Norm Approximation LP Formulations}
+Problem: $\min ||Ax - b||$.
+\begin{itemize}[leftmargin=*]
+    \item \textbf{$l_2$ (Least Squares):} $A^TAx = A^Tb$ (Normal Eq).
+    \item \textbf{$l_\infty$ (Chebyshev):} $\min t$ s.t. $-t\mathbf{1} \le Ax-b \le t\mathbf{1}$.
+    \item \textbf{$l_1$ (Sum Abs):} $\min \mathbf{1}^T y$ s.t. $-y \le Ax-b \le y$.
+\end{itemize}
+
+\subsection{Penalty Functions}
+Problem: $\min \sum \phi(r_i)$.
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Deadzone:} $\max(0, |u|-a)$. Ignores small error.
+    \item \textbf{Huber:} Quadratic for $|u| \le M$, Linear for $|u| > M$. Robust + Convex.
+\end{itemize}
+
+\subsection{Regularization}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Tikhonov ($l_2$):} $\min ||Ax-b||_2^2 + \gamma ||x||_2^2$.
+    \item \textbf{Solution:} $x = (A^TA + \gamma I)^{-1}A^T b$.
+\end{itemize}
+
+% --- SECTION 4: ESTIMATION ---
+\section{4. Estimation (Chapter 7)}
+
+\subsection{Maximum Likelihood (MLE)}
+\[ \text{maximize } l(x) = \log p_x(y) \]
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Gaussian Noise:} Leads to Least Squares ($l_2$).
+    \item \textbf{Laplacian Noise:} Leads to $l_1$-norm min.
+    \item \textbf{Uniform Noise:} Leads to $l_\infty$ bounds.
+\end{itemize}
+
+\subsection{Logistic Regression}
+Model: $P(y=1) = \frac{e^{u^T x}}{1 + e^{u^T x}}$.\\
+Optimization is convex (concave maximization).
+
+\subsection{Hypothesis Testing}
+Detector matrix $T \in \mathbb{R}^{2 \times n}$.
+\begin{itemize}[leftmargin=*]
+    \item $P_{fp} = (Tp)_2$, $P_{fn} = (Tq)_1$.
+    \item \textbf{Minimax:} $\min \max(P_{fp}, P_{fn})$.
+\end{itemize}
+
+% --- SECTION 5: GEOMETRY ---
+\section{5. Geometry (Chapter 8)}
+
+\subsection{Ellipsoids}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Löwner-John (Outer):} Min vol ellipsoid covering $C$.
+    \[ \min \log \det A^{-1} \text{ s.t. } \sup_{v \in C} ||Av+b|| \le 1 \]
+    \item \textbf{Maximum Volume (Inner):} Max vol ellipsoid inside $C$.
+    \[ \max \log \det B \text{ s.t. } \sup_{||u||\le 1} I_C(Bu+d) \le 0 \]
+\end{itemize}
+
+\subsection{Centers}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Chebyshev:} Center of largest inscribed ball. Deepest point.
+    \item \textbf{Analytic:} $\min -\sum \log(b_i - a_i^T x)$. Center of inequalities.
+\end{itemize}
+
+\subsection{Linear Discrimination (SVM)}
+Separate sets $X, Y$ with hyperplane $a^T z + b = 0$.
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Robust (Max Margin):} $\min ||a||_2$ s.t. constraints.
+    \item Margin width = $2/||a||_2$.
+    \item \textbf{SVM (Non-separable):} $\min ||a||_2 + \gamma \mathbf{1}^T(u+v)$.
+\end{itemize}
+
+% --- SECTION 6: UNCONSTRAINED ---
+\section{6. Minimization (Chapter 9)}
+
+\subsection{General Descent Algorithm}
+Given starting point $x \in \text{dom } f$. Repeat:
+\begin{enumerate}
+    \item \textbf{Direction:} Determine descent direction $\Delta x$.
+    \item \textbf{Line Search:} Choose step size $t > 0$.
+    \begin{itemize}
+        \item \textit{Exact:} $t = \text{argmin}_{s \ge 0} f(x + s\Delta x)$.
+        \item \textit{Backtracking:} Start $t=1$. While $f(x+t\Delta x) > f(x) + \alpha t \nabla f^T \Delta x$, set $t := \beta t$.
+    \end{itemize}
+    \item \textbf{Update:} $x := x + t \Delta x$.
+    \item \textbf{Stopping Criterion:} $||\nabla f(x)||_2 \le \epsilon$ (or Newton decrement).
+\end{enumerate}
+
+\subsection{Gradient Descent}
+Special case of general descent.
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Direction:} $\Delta x = -\nabla f(x)$.
+    \item \textbf{Convergence:} Linear (depends on condition number).
+\end{itemize}
+
+\subsection{Steepest Descent}
+Generalization using norm $||\cdot||$.
+\[ \Delta x_{nsd} = \text{argmin} \{ \nabla f(x)^T v \mid ||v|| = 1 \} \]
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Euclidean ($l_2$):} $\Delta x = -\nabla f(x)$ (Gradient Descent).
+    \item \textbf{Quadratic ($P$):} $\Delta x = -P^{-1} \nabla f(x)$.
+    \item \textbf{$l_1$-norm:} Coordinate descent ($\Delta x = -(\partial f / \partial x_i) e_i$).
+    \item \textbf{$l_\infty$-norm:} $\Delta x = -\text{sign}(\nabla f(x))$.
+\end{itemize}
+
+\subsection{Newton's Method (Handwritten Notes)}
+Uses curvature (Hessian). Quadratic convergence.
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Step:} $\Delta x_{nt} = -\nabla^2 f(x)^{-1} \nabla f(x)$.
+    \item \textbf{Decrement:} $\lambda^2 = \nabla f^T \nabla^2 f^{-1} \nabla f = -\nabla f^T \Delta x_{nt}$.
+    \item \textbf{Equality Constrained Newton Step:}
+    \[ \begin{bmatrix} \nabla^2 f(x) & A^T \\ A & 0 \end{bmatrix} \begin{bmatrix} \Delta x_{nt} \\ w \end{bmatrix} = \begin{bmatrix} -\nabla f(x) \\ 0 \end{bmatrix} \]
+    \item \textbf{Stopping:} $\lambda^2 / 2 \le \epsilon$.
+    \item \textbf{Iteration Bound:} $\approx \frac{f(x^{(0)}) - p^*}{\gamma} + \log_2 \log_2 (\epsilon_0 / \epsilon)$.
+\end{itemize}
+
+\subsection{Constrained Optimization (Log-Barrier)}
+For inequality constraints $f_i(x) \le 0$: use Barrier Method.
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Barrier Function:} $\phi(x) = -\sum_{i=1}^m \log(-f_i(x))$.
+    \item \textbf{New Objective:} Minimize $t f_0(x) + \phi(x)$ (Unconstrained).
+    \item \textbf{Gradient ($\nabla \phi$):} $\sum_{i=1}^m \frac{1}{-f_i(x)} \nabla f_i(x)$.
+    \item \textbf{Hessian ($\nabla^2 \phi$):} 
+    \[ \sum_{i=1}^m \frac{1}{f_i(x)^2} \nabla f_i \nabla f_i^T + \sum_{i=1}^m \frac{1}{-f_i(x)} \nabla^2 f_i \]
+    \item Use these to form the Newton step for the unconstrained problem.
+\end{itemize}
+
+\end{multicols*}
+\end{document}
